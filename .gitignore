@@ -29,3 +29,21 @@ samples/
 *.webp
 *.bmp
 *.mp4
+
+# SQLite state, private inputs and local configuration
+*.db
+*.db-*
+*.db3
+*.wal
+*.journal
+*.jsonl
+*.pem
+*.key
+*.pfx
+*.p12
+*.dpapi
+!.env.example
+.local/
+.runtime/
+node_modules/
+*.pyc
