@@ -1,0 +1,48 @@
+[
+  {
+    "model": "YOLOX-S",
+    "repository": "https://huggingface.co/opencv/object_detection_yolox/tree/78c368f74ce73ee28fc7a1be418a598c71b58b52",
+    "license": "apache-2.0",
+    "attribution": "https://huggingface.co/opencv/object_detection_yolox/blob/78c368f74ce73ee28fc7a1be418a598c71b58b52/LICENSE",
+    "files": [
+      {
+        "remote": {
+          "rfilename": "object_detection_yolox_2022nov.onnx",
+          "blobId": "0a22cdd50d3c197d11509acea3ee192d18ea9ffe",
+          "size": 35858002,
+          "lfs": {
+            "sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+            "size": 35858002,
+            "pointerSize": 133
+          }
+        },
+        "local": "yolox_s.onnx",
+        "purpose": "交付版离线推理",
+        "actual_sha256": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+      }
+    ]
+  },
+  {
+    "model": "RTMPose-m",
+    "repository": "https://huggingface.co/Tau-J/RTMPose/tree/cd4d7095f5cfc9cfc4f46289bee91ea4a1e1d9fd",
+    "license": "apache-2.0",
+    "attribution": "https://huggingface.co/Tau-J/RTMPose/tree/cd4d7095f5cfc9cfc4f46289bee91ea4a1e1d9fd",
+    "files": [
+      {
+        "remote": {
+          "rfilename": "rtmposev1/onnx_sdk/rtmpose-m_simcc-body7_pt-body7_420e-256x192-e48f03d0_20230504.zip",
+          "blobId": "090b6355dd2748fd88242bc659c4663a3480e3aa",
+          "size": 50799818,
+          "lfs": {
+            "sha256": "f7fbb6c5c11a1bb70f3d445e4ddec5d144ea89ad5649c081ef976f9b24a0b741",
+            "size": 50799818,
+            "pointerSize": 133
+          }
+        },
+        "local": "rtmpose-m.onnx",
+        "purpose": "交付版离线推理",
+        "actual_sha256": "5c0a4bf67953e6d2ac43ce15e77dc9d5d354ae18430a47d2c5963a7bc5683e3c"
+      }
+    ]
+  }
+]

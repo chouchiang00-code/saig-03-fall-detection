@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倒地识别工作台 · T01 / 03</title>
+<link rel="icon" href="/assets/mark.svg"><link rel="stylesheet" href="/assets/styles.css">
+<script src="/assets/app.js" defer></script>
+</head>
+<body>
+<header><div class="shell brandbar">
+  <div class="brand"><img src="/assets/mark.svg" alt="" width="35" height="35"><b>倒地识别</b><span>T01 / 03</span></div>
+  <nav><button class="active" id="navWork"><i data-ico="work"></i>分析工作台</button><button id="navHistory"><i data-ico="history"></i>历史与复核<span class="badge" id="pending">0</span></button></nav>
+  <div class="headerstate"><button id="modelStatus" title="查看模型与运行环境"><span class="dot"></span><span id="modelText">检查模型</span></button><span><i data-ico="lock"></i>离线运行</span></div>
+</div></header>
+<main class="shell">
+  <div class="issue" id="modelError" role="alert" hidden><span></span><button id="reload">重新加载模型</button></div>
+  <section id="workspace">
+    <div class="toolbar">
+      <button class="light" id="choose" data-lock><i data-ico="upload"></i>换图 / 导入图组</button>
+      <button class="primary" id="start" data-lock><i data-ico="play"></i><span>开始分析</span></button>
+      <button class="plain" id="fresh" data-lock title="重新执行模型，不使用历史输出"><i data-ico="repeat"></i>强制重新推理</button>
+      <button class="plain" id="reset" data-lock><i data-ico="history"></i>复位本轮</button>
+      <div class="spacer"></div>
+      <span class="runlabel" id="runLabel"></span>
+      <div class="dropdown"><button id="export" data-lock><i data-ico="download"></i>导出结果<i data-ico="down"></i></button>
+        <div id="exports" hidden><a download id="exportCsv">逐图记录 CSV</a><a download id="exportJson">完整记录 JSON</a></div>
+      </div>
+    </div>
+    <div class="layout">
+      <aside class="card inputs">
+        <div class="side-block">
+          <h2><i data-ico="folder"></i>图片来源</h2>
+          <p class="hint">点击上方「换图 / 导入图组」，选择已获授权的非监控静态图片。连续图组需附 CSV 时间清单。</p>
+        </div>
+        <div class="side-block options">
+          <h2><i data-ico="sliders"></i>分析设置</h2>
+          <label class="mode-row" for="modelMode">识别模型
+            <select id="modelMode" data-lock>
+              <option value="combined">姿态 + YOLO26m</option>
+              <option value="pose">人体姿态</option>
+            </select>
+          </label>
+          <label for="threshold">持续时间阈值</label>
+          <div class="stepper">
+            <button id="minus" title="缩短一秒" data-lock><i data-ico="min"></i></button>
+            <input type="number" id="threshold" min="1" max="120" step="0.5" value="10" data-lock>
+            <span>秒</span>
+            <button id="plus" title="增加一秒" data-lock><i data-ico="plus"></i></button>
+          </div>
+          <p class="hint">连续观察严格超过阈值才提示。间隔大于 2 秒重新计时。</p>
+          <label class="switchrow"><span>按采集间隔原速分析</span><input id="realtime" type="checkbox" data-lock><span class="switch"></span></label>
+          <button class="wide light" id="recompute" data-lock title="保留本轮结果，以原始模型输出创建复算记录">按新阈值复算规则</button>
+        </div>
+      </aside>
+      <section class="card evidence">
+        <div class="stagebar">
+          <div><h2 id="title">等待导入</h2><div id="file" class="muted"></div></div>
+          <div class="stagebuttons"><label class="switchrow"><i data-ico="eye"></i>识别依据<input id="overlay" type="checkbox" checked><span class="switch"></span></label>
+          <button class="square" id="zoom" title="放大查看图片"><i data-ico="more"></i></button></div>
+        </div>
+        <div class="stage" id="stage">
+          <div class="empty" id="empty"><i data-ico="image"></i><b>导入图片开始分析</b><span>单图只给出姿态候选，请人工复核</span></div>
+          <div class="composite" id="composite" hidden><img id="photo" alt="当前图片"><svg id="marks" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <span class="imglabel" id="imageLabel" hidden></span>
+          <span class="idxlabel" id="idxLabel" hidden></span>
+        </div>
+        <div class="progress"><span id="progress"></span></div>
+        <div class="stageinfo"><span><i data-ico="pin"></i><span id="location">未指定点位</span></span><span><i data-ico="clock"></i><span id="clock">无采集时间</span></span></div>
+        <div class="film">
+          <div class="filmbar"><h2>证据时间线</h2><span id="filmCount"></span><div class="spacer"></div>
+            <button class="text" id="trigger"><i data-ico="target"></i>定位提示</button>
+            <button class="square" title="上一张（←）" id="prev"><i data-ico="left"></i></button>
+            <button class="square" title="下一张（→）" id="next"><i data-ico="right"></i></button>
+          </div>
+          <div class="frames" id="frames"></div>
+        </div>
+      </section>
+      <aside class="card output">
+        <div class="outputtop"><h2><i data-ico="target"></i>当前判断</h2><select id="persons" title="切换本图临时目标" hidden></select><span class="smalltag" id="stateTag">待分析</span></div>
+        <div id="result" aria-live="polite"></div>
+        <div class="outputactions">
+          <button class="wide" id="details"><i data-ico="cpu"></i>本次推理<i data-ico="right"></i></button>
+          <button class="wide primary" id="review"><i data-ico="review"></i>人工复核</button>
+        </div>
+      </aside>
+    </div>
+    <section class="card queue">
+      <div class="queuetop"><h2>待复核提示 <span id="queueCount"></span></h2><button class="text" id="allHistory">查看全部记录<i data-ico="arrow"></i></button></div>
+      <div id="queue"></div>
+    </section>
+  </section>
+  <section class="card library" id="library" hidden>
+    <div class="libbar"><h1>历史与复核</h1><div class="spacer"></div><button class="light" id="back"><i data-ico="left"></i>回工作台</button></div>
+    <div class="filters"><div id="filterOpts"></div><div class="spacer"></div><label class="search"><i data-ico="search"></i><input id="search" placeholder="搜索点位、编号或备注" maxlength="90"></label></div>
+    <div id="records"></div>
+    <div class="paging"><span id="libraryCount"></span><div class="spacer"></div><button id="older">上一页</button><button id="newer">下一页</button></div>
+  </section>
+  <footer><span><i data-ico="lock"></i>仅供导师席私下复核 · 只接收合规静态图片 · 数据保存在本机</span><span>不识别身份，不推断病因，不自动报警或处置</span></footer>
+</main>
+<dialog id="importDialog" class="modal">
+  <div class="dialoghead"><h2>换图 / 导入图组</h2><button class="square" data-close title="关闭"><i data-ico="close"></i></button></div>
+  <div class="dialogbody">
+    <div class="drop" id="drop"><i data-ico="image"></i><b>选择或拖入静态图片与 CSV</b><p>JPG、PNG、WEBP、BMP · 单张 ≤ 18 MB · 每批 ≤ 160 张</p>
+      <div class="row"><button class="light" id="pickImages">选择图片</button><button id="pickFolder">选择目录</button><button id="pickCsv">选择 CSV</button></div>
+      <input hidden type="file" accept=".png,.jpeg,.jpg,.webp,.bmp,.csv" id="imageInput" multiple>
+      <input hidden type="file" id="folderInput" webkitdirectory multiple>
+      <input hidden type="file" id="csvInput" accept=".csv">
+    </div>
+    <p id="selection" class="muted">尚未选图</p>
+    <div class="row"><span>连续图组需带时区的采集时间，禁止复制单图。</span><a href="/api/template" download>下载 CSV 表头</a></div>
+    <div id="site" class="row"><label>点位编号<input id="siteId" value="LOCAL" maxlength="48"></label><label>点位名称<input id="siteName" value="本机换图" maxlength="48"></label></div>
+    <label>图片来源<select id="origin"><option value="generated">已标识的合成图</option><option value="public">有使用许可的公开非监控图片</option><option value="consented">经本人同意的自摄图</option></select></label>
+    <label class="consent"><input type="checkbox" id="consent">我确认图片来源合规，不含真实监控及其截帧，允许在本机保存并复核。</label>
+    <p id="inputError" class="error" role="alert"></p>
+    <div class="row end"><button data-close>取消</button><button class="primary" id="confirmImport">校验并导入</button></div>
+  </div>
+</dialog>
+<dialog id="drawer" class="drawer">
+  <div class="dialoghead"><h2 id="drawerTitle"></h2><button class="square" data-close title="关闭"><i data-ico="close"></i></button></div>
+  <div id="drawerBody" class="dialogbody"></div>
+</dialog>
+<dialog id="large" class="large">
+  <div class="dialoghead"><h2 id="largeTitle">证据图片</h2><button id="largeOverlay">隐藏依据</button><button class="square" data-close title="关闭"><i data-ico="close"></i></button></div>
+  <div class="bigstage"><div id="bigImage" class="composite"><img id="bigPhoto" alt="放大证据"><svg id="bigMarks" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+</dialog>
+<dialog id="deleteDialog" class="modal narrow"><div class="dialoghead"><h2>清理本机记录</h2><button class="square" data-close title="关闭"><i data-ico="close"></i></button></div><div class="dialogbody"><p id="deleteTarget"></p><p>将删除这次导入的所有图片副本、关联分析、提示和复核记录。原始文件不受影响。此操作无法撤销。</p><div class="row end"><button data-close>保留</button><button id="confirmDelete" class="danger">确认清理</button></div></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
